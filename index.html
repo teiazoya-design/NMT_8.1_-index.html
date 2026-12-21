@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Гетьманська булава — НМТ, Тема 8 (оновлений тренажер)</title>
+  <style>
+    :root {
+      --bg: #f5efe4;
+      --paper: #fffdf9;
+      --ink: #221d18;
+      --muted: #61584e;
+      --accent: #7f2230;
+      --accent-2: #1d4e5e;
+      --gold: #b0842b;
+      --ok: #1d6b41;
+      --bad: #9e2436;
+      --border: #ddd1bc;
+      --shadow: 0 10px 28px rgba(34, 29, 24, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #fbf7ef, var(--bg));
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+    header {
+      background: linear-gradient(135deg, #2a1c16, #5a222b 58%, #1d4e5e);
+      color: #fffaf0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    header h1 { margin: 0 0 6px; font-size: clamp(1.35rem, 2.8vw, 2rem); }
+    header p { margin: 0; color: #efe5d3; font-size: 0.96rem; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--paper); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: var(--paper); color: var(--ink);
+      border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 0.92rem; transition: 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); border-color: var(--accent); }
+    button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.secondary { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+    button.ghost { background: transparent; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .timer-box {
+      display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums;
+      font-weight: 700; padding: 6px 12px; border-radius: 10px; background: #f2eadc; border: 1px solid var(--border);
+    }
+    .timer-box.warn { background: #fff3cd; border-color: #d39e00; color: #664d03; }
+    .timer-box.danger { background: #f8d7da; border-color: #b02a37; color: #842029; }
+
+    .card {
+      background: var(--paper); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .meta {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+      font-size: 0.88rem; color: var(--muted); margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; background: #efe4cf; color: var(--accent);
+    }
+    .source-box {
+      background: #f8f3e8; border-left: 4px solid var(--gold); padding: 12px 14px;
+      border-radius: 8px; margin: 12px 0 16px; font-style: italic; color: #362e24;
+    }
+    .options { display: grid; gap: 9px; margin: 14px 0; }
+    .opt {
+      text-align: left; padding: 11px 14px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #fff; font-weight: 500;
+    }
+    .opt.selected { border-color: var(--accent-2); background: #eef6f8; }
+    .opt.correct { border-color: var(--ok); background: #e8f5ee; color: var(--ok); font-weight: 700; }
+    .opt.wrong { border-color: var(--bad); background: #fbe9ec; color: var(--bad); }
+
+    .chrono-list { display: grid; gap: 8px; margin: 14px 0; }
+    .chrono-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff;
+    }
+    .chrono-actions { display: flex; gap: 6px; }
+    .chrono-actions button { padding: 5px 10px; font-size: 0.85rem; }
+
+    .feedback {
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+      background: #f4f0e8; border: 1px solid var(--border); font-size: 0.94rem;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 18px; }
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0 18px;
+    }
+    .stat { background: #faf6ee; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .stat .label { font-size: 0.82rem; color: var(--muted); }
+    .stat .val { font-size: 1.55rem; font-weight: 800; color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #f3ece0; }
+    .hidden { display: none; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #221d18; color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; box-shadow: var(--shadow); z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Гетьманська булава — НМТ, Тема 8 (оновлена версія)</h1>
+      <p>Національно-визвольна війна українського народу середини XVII ст. • 25 завдань (включно з вибором 3 із 7), перевірка знань (20 хв) і хронологічний тренажер</p>
+    </header>
+
+    <div class="topbar">
+      <div class="modes">
+        <button id="btnTrain" class="active" onclick="setMode('train')">Тренажер (25)</button>
+        <button id="btnExam" onclick="setMode('exam')">Перевірка знань (20 хв)</button>
+        <button id="btnChrono" onclick="setMode('chrono')">Хронологічний тренажер</button>
+      </div>
+      <div class="timer-box" id="timerBox">
+        <span>Таймер:</span>
+        <span id="timerDisplay">20:00</span>
+        <button class="ghost" id="btnPause" onclick="togglePause()" style="padding:4px 9px;font-size:0.82rem;">Пауза</button>
+        <button class="ghost" id="btnResetTimer" onclick="resetExam()" style="padding:4px 9px;font-size:0.82rem;">Скинути</button>
+      </div>
+    </div>
+
+    <div id="quizView" class="card">
+      <div class="meta">
+        <span id="qCounter">Завдання 1 з 25</span>
+        <span class="badge" id="qType">НМТ</span>
+        <span id="rankLabel">Ранг: Джура</span>
+      </div>
+      <h2 id="qText" style="margin:6px 0 10px;font-size:1.16rem;"></h2>
+      <div id="qSource" class="source-box hidden"></div>
+      <div id="qOptions" class="options"></div>
+      <div id="qFeedback" class="feedback hidden"></div>
+      <div class="actions">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button onclick="prevQ()" id="btnPrev">Назад</button>
+          <button onclick="toggleHint()" id="btnHint">Підказка писаря</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="secondary" onclick="checkOrNext()" id="btnAction">Перевірити</button>
+          <button onclick="finishExam()" id="btnFinishExam" class="hidden">Завершити перевірку</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="chronoView" class="card hidden">
+      <div class="meta">
+        <span id="chronoCounter">Набір 1 з 6</span>
+        <span class="badge">Хронологія 1648–1657</span>
+        <span id="chronoScore">Бали: 0</span>
+      </div>
+      <h2 id="chronoTitle" style="margin:6px 0 8px;font-size:1.16rem;"></h2>
+      <p id="chronoDesc" style="color:var(--muted);margin:0 0 10px;"></p>
+      <div id="chronoList" class="chrono-list"></div>
+      <div id="chronoFeedback" class="feedback hidden"></div>
+      <div class="actions">
+        <button onclick="prevChrono()">Попередній набір</button>
+        <div style="display:flex;gap:8px;">
+          <button class="secondary" onclick="checkChrono()">Перевірити порядок</button>
+          <button onclick="nextChrono()">Наступний набір</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="summaryView" class="card hidden">
+      <h2 style="margin-top:0;">Підсумок перевірки знань</h2>
+      <p id="examStatusNote" style="color:var(--muted);"></p>
+      <div class="summary-grid">
+        <div class="stat">
+          <div class="label">Тестовий бал</div>
+          <div class="val" id="sumTestScore">0 / 25</div>
+        </div>
+        <div class="stat">
+          <div class="label">Час проходження</div>
+          <div class="val" id="sumTime">00:00</div>
+        </div>
+        <div class="stat">
+          <div class="label">Оцінка учня (12-бал.)</div>
+          <div class="val" id="sumGrade12">1 бал</div>
+          <div id="sumLevel" style="font-size:0.85rem;color:var(--muted);margin-top:2px;"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <button class="secondary" onclick="copyJournalResult()">Скопіювати для журналу</button>
+        <button onclick="toggleScaleTable()">Шкала переведення (1–12)</button>
+        <button onclick="resetExam()">Пройти ще раз</button>
+      </div>
+      <div id="scaleTableWrap" class="hidden">
+        <table>
+          <thead>
+            <tr><th>Оцінка</th><th>Рівень</th><th>Точність</th><th>Орієнтир (25 завд.)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>12</td><td>Високий</td><td>96–100%</td><td>24–25</td></tr>
+            <tr><td>11</td><td>Високий</td><td>88–95%</td><td>22–23</td></tr>
+            <tr><td>10</td><td>Високий</td><td>80–87%</td><td>20–21</td></tr>
+            <tr><td>9</td><td>Достатній</td><td>72–79%</td><td>18–19</td></tr>
+            <tr><td>8</td><td>Достатній</td><td>64–71%</td><td>16–17</td></tr>
+            <tr><td>7</td><td>Достатній</td><td>56–63%</td><td>14–15</td></tr>
+            <tr><td>6</td><td>Середній</td><td>48–55%</td><td>12–13</td></tr>
+            <tr><td>5</td><td>Середній</td><td>40–47%</td><td>10–11</td></tr>
+            <tr><td>4</td><td>Середній</td><td>32–39%</td><td>8–9</td></tr>
+            <tr><td>3</td><td>Початковий</td><td>20–31%</td><td>5–7</td></tr>
+            <tr><td>2</td><td>Початковий</td><td>12–19%</td><td>3–4</td></tr>
+            <tr><td>1</td><td>Початковий</td><td>0–11%</td><td>0–2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const QUESTIONS = [
+      { id:1, multi:false, type:"НМТ • Хронологія", q:"У якому році розпочалася Національно-визвольна війна українського народу під проводом Богдана Хмельницького?", source:"", opts:["1646 р.","1648 р.","1654 р.","1657 р."], ans:[1], hint:"Перші бої відбулися навесні 1648 р.", exp:"Початком війни вважають весну 1648 р. (Жовті Води, Корсунь)." },
+      { id:2, multi:true, pick:3, type:"НМТ • 3 із 7", q:"Оберіть ТРИ положення, які відповідали умовам Зборівського договору 1649 р.", source:"", opts:[
+        "Реєстрове козацьке військо встановлювалося в межах 40 тис. осіб",
+        "Влада гетьмана поширювалася на Київське, Чернігівське та Брацлавське воєводства",
+        "На території Гетьманату не мали права перебувати війська Речі Посполитої",
+        "Реєстр скорочувався до 20 тис. осіб",
+        "Козацький устрій зберігався лише в Київському воєводстві",
+        "Оголошувалася повна ліквідація унії на всій території Речі Посполитої",
+        "Гетьманською резиденцією визначався Львів"
+      ], ans:[0,1,2], hint:"Згадайте межі трьох воєводств і реєстр 40 тис.", exp:"Зборівський договір (1649 р.) зафіксував 40-тисячний реєстр, автономію трьох воєводств і відсутність коронного війська на цій території." },
+      { id:3, multi:false, type:"НМТ • Джерело", q:"Про яку подію йдеться в уривку з історичного джерела?", source:"«...а як прийшли під Жовті Води, то там козаки з татарами обступили польське військо...»", opts:["Жовтоводська битва","Битва під Пилявцями","Битва під Берестечком","Охматівська битва"], ans:[0], hint:"Травень 1648 р.", exp:"Уривок стосується Жовтоводської битви (травень 1648 р.)." },
+      { id:4, multi:true, pick:3, type:"НМТ • 3 із 7", q:"Оберіть ТРИ битви початкового етапу війни (1648 р.), у яких козацьке військо здобуло перемогу.", source:"", opts:[
+        "Жовтоводська битва",
+        "Корсунська битва",
+        "Битва під Пилявцями",
+        "Берестецька битва",
+        "Жванецька облога",
+        "Конотопська битва",
+        "Збаразька облога"
+      ], ans:[0,1,2], hint:"Травень і вересень 1648 р.", exp:"У 1648 р. переможними для повстанців стали битви під Жовтими Водами, Корсунем і Пилявцями." },
+      { id:5, multi:false, type:"НМТ • Договір", q:"Який договір 1651 р. скоротив козацький реєстр до 20 тис. осіб і обмежив козацький устрій Київським воєводством?", source:"", opts:["Зборівський договір","Білоцерківський договір","Переяславський договір","Жванецька угода"], ans:[1], hint:"Підписаний у вересні 1651 р.", exp:"Білоцерківський договір (1651 р.) значно звузив територіальні й військові здобутки козаків." },
+      { id:6, multi:true, pick:3, type:"НМТ • 3 із 7", q:"Оберіть ТРИ наслідки Переяславської ради та Березневих статей 1654 р.", source:"", opts:[
+        "Оформлення військово-політичного союзу Війська Запорозького з Московським царством",
+        "Збереження виборності гетьмана та автономного судочинства",
+        "Визначення реєстру в межах 60 тис. осіб",
+        "Повне скасування полково-сотенного устрою",
+        "Підписання мирного договору з Османською імперією",
+        "Ліквідація Києво-Могилянського колегіуму",
+        "Передача Правобережжя під управління Речі Посполитої"
+      ], ans:[0,1,2], hint:"Січень–березень 1654 р.", exp:"Березневі статті 1654 р. зафіксували союз із Москвою, 60-тисячний реєстр та збереження самоврядування." },
+      { id:7, multi:false, type:"НМТ • Битва", q:"У якій битві 1652 р. козацьке військо розгромило польську армію, а загинув коронний гетьман Мартин Калиновський?", source:"", opts:["Битва під Батогом","Берестецька битва","Зборівська битва","Битва під Зборовом"], ans:[0], hint:"Травень–червень 1652 р.", exp:"Битва під Батогом (1652 р.) завершилася розгромом коронного війська." },
+      { id:8, multi:true, pick:3, type:"НМТ • 3 із 7", q:"Оберіть ТРИ риси адміністративно-територіального устрою Гетьманщини середини XVII ст.", source:"", opts:[
+        "Полково-сотенний поділ",
+        "Гетьманська резиденція в Чигирині",
+        "Поєднання військової та цивільної влади в руках старшини",
+        "Поділ на губернії за зразком XVIII ст.",
+        "Підпорядкування гетьмана сейму Речі Посполитої",
+        "Скасування міського самоврядування в усіх містах",
+        "Запровадження спадкової монархії на всій території"
+      ], ans:[0,1,2], hint:"Основа — полки й сотні, центр — Чигирин.", exp:"Устрій Гетьманщини спирався на полково-сотенну систему та резиденцію в Чигирині." },
+      { id:9, multi:false, type:"НМТ • Хронологія", q:"Яка подія відбулася у січні 1654 р.?", source:"", opts:["Зборівська битва","Переяславська рада","Битва під Батогом","Жванецька облога"], ans:[1], hint:"8 січня 1654 р.", exp:"Переяславська рада відбулася 8 січня 1654 р." },
+      { id:10, multi:true, pick:3, type:"НМТ • 3 із 7", q:"Оберіть ТРИ чинники, які спонукали Богдана Хмельницького шукати нових зовнішньополітичних союзників у 1656–1657 рр.", source:"", opts:[
+        "Укладення Віленського перемир'я (1656 р.) між Москвою та Річчю Посполитою",
+        "Незадоволення ігноруванням інтересів Війська Запорозького на переговорах",
+        "Прагнення гарантувати безпеку та міжнародне визнання Гетьманщини",
+        "Повна капітуляція перед Річчю Посполитою",
+        "Завершення війни в Європі та розпуск козацького війська",
+        "Відмова від чигиринської резиденції на користь Варшави",
+        "Приєднання до Кримського ханства на правах улусу"
+      ], ans:[0,1,2], hint:"Віленське перемир'я 1656 р. стало переломним.", exp:"Після Віленського перемир'я 1656 р. гетьман шукав противагу у відносинах зі Швецією та її союзниками." },
+      { id:11, multi:false, type:"НМТ • Особистість", q:"Хто з козацьких полковників очолював походи на Правобережжі у 1648 р. (зокрема під Баром і Старокостянтиновим)?", source:"", opts:["Максим Кривоніс","Іван Виговський","Павло Тетеря","Юрій Немирич"], ans:[0], hint:"Один із найвідоміших командирів кампанії 1648 р.", exp:"Максим Кривоніс відіграв ключову роль у боях на Правобережжі у 1648 р." },
+      { id:12, multi:false, type:"НМТ • Дипломатія", q:"Яке місто було головною резиденцією Богдана Хмельницького?", source:"", opts:["Батурин","Чигирин","Переяслав","Глухів"], ans:[1], hint:"На річці Тясмин.", exp:"Чигирин був гетьманською столицею у часи Богдана Хмельницького." },
+      { id:13, multi:false, type:"НМТ • Хронологія", q:"У якому році помер Богдан Хмельницький?", source:"", opts:["1654 р.","1656 р.","1657 р.","1659 р."], ans:[2], hint:"Літо 1657 р.", exp:"Богдан Хмельницький помер у липні (за старим стилем) 1657 р." },
+      { id:14, multi:false, type:"НМТ • Подія", q:"Яка угода наприкінці 1653 р. засвідчила виснаження сторін напередодні Переяславської ради?", source:"", opts:["Жванецька угода","Зборівський договір","Білоцерківський договір","Гадяцький договір"], ans:[0], hint:"Грудень 1653 р.", exp:"Жванецька угода (грудень 1653 р.) зафіксувала тимчасовий компроміс." },
+      { id:15, multi:false, type:"НМТ • Суспільство", q:"Які верстви населення становили основну рушійну силу Козацької революції середини XVII ст.?", source:"", opts:["Селянство та козацтво","Магнати та іноземні найманці","Лише цехове ремісництво","Духовенство католицької церкви"], ans:[0], hint:"Соціальний і національний визвольний рух.", exp:"Головну роль відігравали селянство й козацтво за підтримки міщан і частини православної шляхти." },
+      { id:16, multi:false, type:"НМТ • Культура", q:"Який навчальний заклад у Києві залишався провідним осередком освіти й книжної культури в добу Гетьманщини?", source:"", opts:["Києво-Могилянський колегіум","Острозька академія","Львівський університет","Харківський колегіум"], ans:[0], hint:"Заснований за участі Петра Могили.", exp:"Києво-Могилянський колегіум був головним інтелектуальним центром." },
+      { id:17, multi:false, type:"НМТ • Термін", q:"Що означає поняття «Гетьманщина» в контексті теми 8?", source:"", opts:["Українська козацька держава, сформована в ході війни середини XVII ст.","Провінція Османської імперії","Князівство у складі Великого князівства Литовського","Торговий союз міст"], ans:[0], hint:"Державницький вимір революції 1648–1657 рр.", exp:"Гетьманщина — українська козацька держава, що постала внаслідок війни середини XVII ст." },
+      { id:18, multi:false, type:"НМТ • Союзи", q:"Яка держава виступала військовим союзником Богдана Хмельницького на початковому етапі війни (1648–1649 рр.)?", source:"", opts:["Кримське ханство","Шведське королівство","Австрійська імперія","Венеційська республіка"], ans:[0], hint:"Союз із ханом Ісламом III Ґераєм.", exp:"У 1648–1649 рр. ключовим військовим союзником козаків було Кримське ханство." },
+      { id:19, multi:false, type:"НМТ • Підсумок", q:"Яке головне історичне значення мала Національно-визвольна війна середини XVII ст.?", source:"", opts:["Відродження української державності","Остаточна ліквідація козацтва","Приєднання Правобережжя до Османської імперії","Завершення реформації в Європі"], ans:[0], hint:"Поява державного утворення.", exp:"Головний підсумок — відродження української державності." },
+      { id:20, multi:false, type:"НМТ • Битва", q:"Яка битва 1648 р. отримала у фольклорі та історіографії назву «солом'яної» через втечу польського шляхетського війська?", source:"", opts:["Битва під Пилявцями","Корсунська битва","Битва під Батогом","Берестецька битва"], ans:[0], hint:"Вересень 1648 р.", exp:"Битва під Пилявцями (вересень 1648 р.) запам'яталася панічною втечею шляхти." },
+      { id:21, multi:false, type:"НМТ • Битва", q:"Яка битва відбулася у травні 1648 р. одразу після Жовтих Вод?", source:"", opts:["Корсунська битва","Берестецька битва","Жванецька облога","Охматівська битва"], ans:[0], hint:"У полон потрапили коронні гетьмани.", exp:"Корсунська битва (травень 1648 р.) закріпила успіх початку війни." },
+      { id:22, multi:false, type:"НМТ • Джерело", q:"Який документ регулював адміністративні, військові та судові розпорядження гетьмана?", source:"«...аби кожен посполитий і міщанин знав свої права...»", opts:["Гетьманські універсали","Люблінська унія","Ординація Війська Запорозького","Коломацькі статті"], ans:[0], hint:"Законодавчо-розпорядчі акти гетьмана.", exp:"Універсали були основною формою розпорядчих документів гетьманської влади." },
+      { id:23, multi:false, type:"НМТ • Похід", q:"Яка мета була провідною в молдавських походах козацького війська (1650–1653 рр.)?", source:"", opts:["Зміцнення міжнародних позицій і династичні зв'язки з Молдавським князівством","Захоплення Криму","Приєднання Галичини","Ліквідація реєстру"], ans:[0], hint:"Зовнішньополітична опора на сусідній регіон.", exp:"Молдавський напрям мав на меті убезпечити південний кордон і зміцнити міжнародний статус Гетьманщини." },
+      { id:24, multi:false, type:"НМТ • Військо", q:"Який чинник відіграв вирішальну роль у поразці козацько-татарського війська під Берестечком у червні 1651 р.?", source:"", opts:["Вихід кримського хана з поля бою та переговори з королем","Відсутність артилерії в козаків","Перехід усіх реєстровців на бік короля","Зима та епідемія чуми в таборі"], ans:[0], hint:"Червень 1651 р.", exp:"Вихід хана з бою порушив баланс сил і призвів до важких наслідків Берестецької битви." },
+      { id:25, multi:false, type:"НМТ • Договір", q:"Який документ у березні 1654 р. зафіксував умови входження Війська Запорозького під протекторат московського царя?", source:"", opts:["Березневі статті","Зборівський договір","Білоцерківський договір","Віленське перемир'я"], ans:[0], hint:"Переговори в Москві навесні 1654 р.", exp:"Березневі статті 1654 р. оформили договірні умови союзу." }
+    ];
+
+    const CHRONO_SETS = [
+      { title:"Набір 1. Кампанія 1648 року", desc:"Розташуйте події від найранішої до найпізнішої.", items:[
+        { id:"a", text:"Жовтоводська битва", order:1 },
+        { id:"b", text:"Корсунська битва", order:2 },
+        { id:"c", text:"Битва під Пилявцями", order:3 },
+        { id:"d", text:"Урочистий в'їзд Б. Хмельницького до Києва", order:4 }
+      ]},
+      { title:"Набір 2. Договори й битви 1649–1652 рр.", desc:"Відновіть хронологічну послідовність.", items:[
+        { id:"a", text:"Зборівський договір", order:1 },
+        { id:"b", text:"Берестецька битва", order:2 },
+        { id:"c", text:"Білоцерківський договір", order:3 },
+        { id:"d", text:"Битва під Батогом", order:4 }
+      ]},
+      { title:"Набір 3. Переяслав і зовнішня політика (1653–1657 рр.)", desc:"Розмістіть події у правильному порядку.", items:[
+        { id:"a", text:"Жванецька угода", order:1 },
+        { id:"b", text:"Переяславська рада", order:2 },
+        { id:"c", text:"Віленське перемир'я", order:3 },
+        { id:"d", text:"Смерть Богдана Хмельницького", order:4 }
+      ]},
+      { title:"Набір 4. Перші удари 1648 р.", desc:"Зверніть увагу на місяці 1648 року.", items:[
+        { id:"a", text:"Жовті Води", order:1 },
+        { id:"b", text:"Корсунь", order:2 },
+        { id:"c", text:"Облога Замостя", order:3 }
+      ]},
+      { title:"Набір 5. Переговорний марафон", desc:"Від Зборова до Вільна.", items:[
+        { id:"a", text:"Зборівський договір", order:1 },
+        { id:"b", text:"Білоцерківський договір", order:2 },
+        { id:"c", text:"Березневі статті", order:3 },
+        { id:"d", text:"Віленське перемир'я", order:4 }
+      ]},
+      { title:"Набір 6. Фінал доби Хмельницького", desc:"Останні роки гетьманства.", items:[
+        { id:"a", text:"Переяславська рада", order:1 },
+        { id:"b", text:"Віленське перемир'я", order:2 },
+        { id:"c", text:"Смерть Б. Хмельницького", order:3 }
+      ]}
+    ];
+
+    const EXAM_SECONDS = 20 * 60;
+    const STORAGE_KEY = "nmt_topic8_v2_state";
+
+    let state = loadState();
+    let timerInterval = null;
+
+    function defaultState() {
+      return {
+        mode: "train",
+        qIndex: 0,
+        answers: {},
+        checked: {},
+        examStartedAt: null,
+        examFinished: false,
+        examTimedOut: false,
+        timeLeft: EXAM_SECONDS,
+        paused: false,
+        chronoIndex: 0,
+        chronoCurrent: CHRONO_SETS.map(s => s.items.map(i => ({...i})).sort(() => Math.random() - 0.5)),
+        chronoScore: 0
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return Object.assign(defaultState(), JSON.parse(raw));
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById("btnTrain").classList.toggle("active", mode === "train");
+      document.getElementById("btnExam").classList.toggle("active", mode === "exam");
+      document.getElementById("btnChrono").classList.toggle("active", mode === "chrono");
+
+      document.getElementById("quizView").classList.toggle("hidden", mode === "chrono" || (state.examFinished && mode === "exam"));
+      document.getElementById("chronoView").classList.toggle("hidden", mode !== "chrono");
+      document.getElementById("summaryView").classList.toggle("hidden", !(mode === "exam" && state.examFinished));
+      document.getElementById("btnFinishExam").classList.toggle("hidden", mode !== "exam");
+
+      if (mode === "exam" && !state.examFinished) {
+        if (!state.examStartedAt) state.examStartedAt = Date.now();
+        startTimer();
+      } else {
+        stopTimer();
+      }
+      saveState();
+      render();
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerInterval = setInterval(() => {
+        if (state.paused || state.examFinished) return;
+        state.timeLeft = Math.max(0, state.timeLeft - 1);
+        updateTimerUI();
+        if (state.timeLeft === 0) {
+          state.examTimedOut = true;
+          finishExam();
+        }
+        saveState();
+      }, 1000);
+    }
+
+    function stopTimer() { if (timerInterval) clearInterval(timerInterval); timerInterval = null; }
+
+    function togglePause() {
+      state.paused = !state.paused;
+      document.getElementById("btnPause").textContent = state.paused ? "Продовжити" : "Пауза";
+      saveState();
+    }
+
+    function resetExam() {
+      stopTimer();
+      state.answers = {};
+      state.checked = {};
+      state.qIndex = 0;
+      state.timeLeft = EXAM_SECONDS;
+      state.paused = false;
+      state.examStartedAt = state.mode === "exam" ? Date.now() : null;
+      state.examFinished = false;
+      state.examTimedOut = false;
+      document.getElementById("btnPause").textContent = "Пауза";
+      saveState();
+      if (state.mode === "exam") startTimer();
+      render();
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(state.timeLeft / 60);
+      const s = state.timeLeft % 60;
+      document.getElementById("timerDisplay").textContent = `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+      const box = document.getElementById("timerBox");
+      box.classList.remove("warn", "danger");
+      if (state.timeLeft <= 60) box.classList.add("danger");
+      else if (state.timeLeft <= 180) box.classList.add("warn");
+    }
+
+    function isQuestionCorrect(q, chosen) {
+      if (!Array.isArray(chosen)) return false;
+      if (q.multi) {
+        if (chosen.length !== q.ans.length) return false;
+        const a = [...chosen].sort((x, y) => x - y);
+        const b = [...q.ans].sort((x, y) => x - y);
+        return a.every((v, i) => v === b[i]);
+      }
+      return chosen.length === 1 && chosen[0] === q.ans[0];
+    }
+
+    function getCorrectCount() {
+      let c = 0;
+      QUESTIONS.forEach((q, idx) => {
+        if (isQuestionCorrect(q, state.answers[idx])) c++;
+      });
+      return c;
+    }
+
+    function calcScore12(correct, total = 25) {
+      const r = correct / total;
+      if (r >= 0.96) return { score: 12, level: "Високий" };
+      if (r >= 0.88) return { score: 11, level: "Високий" };
+      if (r >= 0.80) return { score: 10, level: "Високий" };
+      if (r >= 0.72) return { score: 9, level: "Достатній" };
+      if (r >= 0.64) return { score: 8, level: "Достатній" };
+      if (r >= 0.56) return { score: 7, level: "Достатній" };
+      if (r >= 0.48) return { score: 6, level: "Середній" };
+      if (r >= 0.40) return { score: 5, level: "Середній" };
+      if (r >= 0.32) return { score: 4, level: "Середній" };
+      if (r >= 0.20) return { score: 3, level: "Початковий" };
+      if (r >= 0.12) return { score: 2, level: "Початковий" };
+      return { score: 1, level: "Початковий" };
+    }
+
+    function getRank(correct) {
+      if (correct >= 23) return "Гетьман";
+      if (correct >= 18) return "Полковник";
+      if (correct >= 12) return "Козак";
+      return "Джура";
+    }
+
+    function render() {
+      updateTimerUI();
+      if (state.mode === "chrono") { renderChrono(); return; }
+      if (state.mode === "exam" && state.examFinished) { renderSummary(); return; }
+
+      const q = QUESTIONS[state.qIndex];
+      const correctCount = getCorrectCount();
+      document.getElementById("qCounter").textContent = `Завдання ${state.qIndex + 1} з ${QUESTIONS.length}`;
+      document.getElementById("qType").textContent = q.type;
+      document.getElementById("rankLabel").textContent = `Ранг: ${getRank(correctCount)}`;
+      document.getElementById("qText").textContent = q.q;
+
+      const srcEl = document.getElementById("qSource");
+      if (q.source) { srcEl.textContent = q.source; srcEl.classList.remove("hidden"); }
+      else { srcEl.classList.add("hidden"); }
+
+      const optsEl = document.getElementById("qOptions");
+      optsEl.innerHTML = "";
+      const chosen = Array.isArray(state.answers[state.qIndex]) ? state.answers[state.qIndex] : [];
+      const isChecked = !!state.checked[state.qIndex];
+
+      q.opts.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt";
+        const marker = q.multi ? (chosen.includes(i) ? "☑ " : "☐ ") : "";
+        btn.textContent = `${marker}${String.fromCharCode(1040 + i)}. ${optText}`;
+        if (chosen.includes(i)) btn.classList.add("selected");
+        if (state.mode === "train" && isChecked) {
+          if (q.ans.includes(i)) btn.classList.add("correct");
+          else if (chosen.includes(i)) btn.classList.add("wrong");
+        }
+        btn.onclick = () => {
+          let nextChosen = [...chosen];
+          if (q.multi) {
+            if (nextChosen.includes(i)) {
+              nextChosen = nextChosen.filter(x => x !== i);
+            } else {
+              if (nextChosen.length >= q.pick) {
+                showToast(`Можна обрати лише ${q.pick} варіанти.`);
+                return;
+              }
+              nextChosen.push(i);
+            }
+          } else {
+            nextChosen = [i];
+          }
+          state.answers[state.qIndex] = nextChosen;
+          saveState();
+          render();
+        };
+        optsEl.appendChild(btn);
+      });
+
+      const fb = document.getElementById("qFeedback");
+      if (state.mode === "train" && isChecked) {
+        fb.classList.remove("hidden");
+        const ok = isQuestionCorrect(q, chosen);
+        const rightLabels = q.ans.map(idx => String.fromCharCode(1040 + idx)).join(", ");
+        fb.innerHTML = ok
+          ? `<strong>Правильно!</strong> ${q.exp}`
+          : `<strong>Неправильно.</strong> Правильні варіанти: <strong>${rightLabels}</strong>. ${q.exp}`;
+      } else {
+        fb.classList.add("hidden");
+      }
+
+      document.getElementById("btnPrev").disabled = state.qIndex === 0;
+      document.getElementById("btnAction").textContent =
+        state.mode === "exam"
+          ? (state.qIndex < QUESTIONS.length - 1 ? "Далі" : "Завершити")
+          : (isChecked ? "Наступне завдання" : "Перевірити");
+    }
+
+    function prevQ() { if (state.qIndex > 0) { state.qIndex--; saveState(); render(); } }
+
+    function toggleHint() {
+      const q = QUESTIONS[state.qIndex];
+      const fb = document.getElementById("qFeedback");
+      fb.classList.remove("hidden");
+      fb.innerHTML = `<strong>Підказка писаря:</strong> ${q.hint}`;
+    }
+
+    function checkOrNext() {
+      if (state.mode === "exam") {
+        if (state.qIndex < QUESTIONS.length - 1) state.qIndex++;
+        else finishExam();
+        saveState();
+        render();
+        return;
+      }
+      const q = QUESTIONS[state.qIndex];
+      const chosen = state.answers[state.qIndex] || [];
+      if (!state.checked[state.qIndex]) {
+        if (q.multi && chosen.length !== q.pick) {
+          showToast(`Оберіть рівно ${q.pick} варіанти з 7.`);
+          return;
+        }
+        if (!q.multi && chosen.length === 0) {
+          showToast("Оберіть варіант відповіді.");
+          return;
+        }
+        state.checked[state.qIndex] = true;
+      } else {
+        state.qIndex = (state.qIndex + 1) % QUESTIONS.length;
+      }
+      saveState();
+      render();
+    }
+
+    function finishExam() { stopTimer(); state.examFinished = true; saveState(); renderSummary(); }
+
+    function renderSummary() {
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("summaryView").classList.remove("hidden");
+      const correct = getCorrectCount();
+      const spent = EXAM_SECONDS - state.timeLeft;
+      const mm = String(Math.floor(spent / 60)).padStart(2, "0");
+      const ss = String(spent % 60).padStart(2, "0");
+      const { score, level } = calcScore12(correct, QUESTIONS.length);
+
+      document.getElementById("examStatusNote").textContent =
+        state.examTimedOut ? "Час вичерпано — результат зараховано автоматично." : "Перевірку знань завершено.";
+      document.getElementById("sumTestScore").textContent = `${correct} / ${QUESTIONS.length}`;
+      document.getElementById("sumTime").textContent = `${mm}:${ss}`;
+      document.getElementById("sumGrade12").textContent = `${score} ${score === 1 ? "бал" : (score < 5 ? "бали" : "балів")}`;
+      document.getElementById("sumLevel").textContent = `Рівень: ${level}`;
+    }
+
+    function copyJournalResult() {
+      const correct = getCorrectCount();
+      const spent = EXAM_SECONDS - state.timeLeft;
+      const mm = String(Math.floor(spent / 60)).padStart(2, "0");
+      const ss = String(spent % 60).padStart(2, "0");
+      const { score, level } = calcScore12(correct, QUESTIONS.length);
+      const text = `НМТ, Тема 8 (1648–1657). Тестовий бал: ${correct}/${QUESTIONS.length} | Час: ${mm}:${ss} | Оцінка: ${score}/12 (${level} рівень)`;
+      navigator.clipboard?.writeText(text);
+      showToast("Результат скопійовано для журналу.");
+    }
+
+    function toggleScaleTable() { document.getElementById("scaleTableWrap").classList.toggle("hidden"); }
+
+    function renderChrono() {
+      const set = CHRONO_SETS[state.chronoIndex];
+      const list = state.chronoCurrent[state.chronoIndex];
+      document.getElementById("chronoCounter").textContent = `Набір ${state.chronoIndex + 1} з ${CHRONO_SETS.length}`;
+      document.getElementById("chronoScore").textContent = `Бали: ${state.chronoScore}`;
+      document.getElementById("chronoTitle").textContent = set.title;
+      document.getElementById("chronoDesc").textContent = set.desc;
+
+      const wrap = document.getElementById("chronoList");
+      wrap.innerHTML = "";
+      list.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "chrono-item";
+        row.innerHTML = `
+          <span><strong>${idx + 1}.</strong> ${item.text}</span>
+          <div class="chrono-actions">
+            <button ${idx === 0 ? "disabled" : ""} onclick="moveChrono(${idx}, -1)">↑</button>
+            <button ${idx === list.length - 1 ? "disabled" : ""} onclick="moveChrono(${idx}, 1)">↓</button>
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+      document.getElementById("chronoFeedback").classList.add("hidden");
+    }
+
+    function moveChrono(idx, dir) {
+      const list = state.chronoCurrent[state.chronoIndex];
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      saveState();
+      renderChrono();
+    }
+
+    function checkChrono() {
+      const list = state.chronoCurrent[state.chronoIndex];
+      const ok = list.every((item, i) => item.order === i + 1);
+      const fb = document.getElementById("chronoFeedback");
+      fb.classList.remove("hidden");
+      if (ok) {
+        state.chronoScore++;
+        saveState();
+        document.getElementById("chronoScore").textContent = `Бали: ${state.chronoScore}`;
+        fb.innerHTML = "<strong>Правильно!</strong> Хронологічну послідовність визначено вірно (+1 бал).";
+      } else {
+        const correctOrder = [...list].sort((a, b) => a.order - b.order).map(x => x.text).join(" → ");
+        fb.innerHTML = `<strong>Є неточності.</strong> Правильний порядок: ${correctOrder}`;
+      }
+    }
+
+    function prevChrono() { state.chronoIndex = (state.chronoIndex - 1 + CHRONO_SETS.length) % CHRONO_SETS.length; saveState(); renderChrono(); }
+    function nextChrono() { state.chronoIndex = (state.chronoIndex + 1) % CHRONO_SETS.length; saveState(); renderChrono(); }
+
+    setMode(state.mode || "train");
+  </script>
+</body>
+</html>
